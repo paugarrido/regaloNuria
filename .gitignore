@@ -1,0 +1,5 @@
+.DS_Store
+# Fotos originales: ya van incrustadas en index.html
+*.jpeg
+# Generados en local
+QR-*

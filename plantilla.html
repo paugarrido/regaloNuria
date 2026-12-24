@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quién diría… · Nuria y Pau</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#452f26;background:repeating-linear-gradient(45deg,#0001 0 1px,transparent 1px 5px),#244b40;font:18px/1.45 Georgia,serif;text-align:center}main{margin:3vh auto;width:min(94%,650px);min-height:94vh;padding:32px 6% 40px;background:repeating-linear-gradient(#96764d0d 0 1px,transparent 1px 28px),#fff6df;box-shadow:0 6px 26px #0005,inset 9px 0 #d9c8a9;outline:1px dashed #aa8866;outline-offset:-16px}header{font: bold 11px system-ui;letter-spacing:2px;color:#36574a}h1{font:italic 48px/1 Georgia;color:#913241;margin:24px 0 14px}button{border:none;background:#923344;color:white;border-radius:5px;font:bold 16px Georgia;padding:14px 20px;cursor:pointer;margin:8px 0;touch-action:manipulation}button:active{scale:.97}figure{position:relative;background:white;box-shadow:1px 4px 10px #4323;margin:30px auto;width:85%;padding:10px;transform:rotate(-3deg)}figure:before{content:'';position:absolute;top:-12px;left:32%;width:36%;height:26px;background:#d6b679aa;transform:rotate(6deg)}img{display:block;width:100%;height:100%;object-fit:cover}figure img{height:min(38vh,350px);object-fit:contain;background:#f6f1e7}figcaption{font:italic 21px Georgia;margin:10px}section{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:18px auto;max-width:380px}section button{padding:0;margin:0;aspect-ratio:1;overflow:hidden;font-size:30px;border:2px solid white;min-width:0;background-color:#366455}section button.selected{outline:4px solid #dfa030;z-index:1}article{text-align:left;font-style:italic;white-space:pre-line;margin:24px 0}aside{position:relative;padding:32px 12px;border:2px dashed #ad834c;background:#ffedc3;font:italic 27px Georgia;margin:25px auto}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}small{display:block;color:#913241}dialog{width:min(95%,650px);background:#fff6df;border:none}dialog img{max-height:70vh;object-fit:contain}dialog::backdrop{background:#122c25de}details{margin:15px}summary{cursor:pointer}footer{animation:appear .45s ease-out}@keyframes appear{from{opacity:0;transform:translateY(12px)}}@media(min-width:700px){main{padding:40px 65px}}
+
+@media(max-width:699px){
+body{font-size:17px}
+main{width:98%;margin:1vh auto;padding:24px 20px max(32px,env(safe-area-inset-bottom));min-height:98svh;outline-offset:-10px}
+h1{font-size:clamp(32px,10vw,44px);margin-top:16px}
+figure{width:92%;margin:26px auto 20px}
+figure img{height:clamp(160px,34svh,340px)}
+section{width:min(100%,55svh);grid-template-columns:repeat(3,minmax(0,1fr))}
+section:has(button:nth-child(10)){width:min(100%,42svh)}
+button{min-height:44px}
+article{line-height:1.55}
+}
+section,canvas,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+section img{pointer-events:none}
+@media(prefers-reduced-motion:reduce){footer{animation:none}}
+__STYLE__
+</style>
+<main id="book"></main><dialog id="zoom"><img alt="Recuerdo ampliado"><button onclick="zoom.close()">Cerrar</button></dialog>
+<script>
+const photos=__PHOTOS__
+function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const fixedTrips = photos.splice(0, 9)
+shuffle(photos)
+photos.splice(2, 0, ...fixedTrips)
+const gifts=['Un taller para hacer tu propia alfombra','Un taller para hacer tu propia taza','Tomodachi Life para Nintendo Switch']
+const book=document.querySelector('main')
+function button(label,action){return '<button onclick="'+action+'">'+label+'</button>'}
+function photo(i,label){return '<figure><img onclick="enlarge('+i+')" src="'+photos[i]+'" alt="Recuerdo de Nuria y Pau"><figcaption>'+label+'</figcaption></figure>'}
+function enlarge(i){zoom.querySelector('img').src=photos[i];zoom.showModal()}
+function puzzle(){
+page(0,'Bendita casualidad','<p>Toca dos piezas para intercambiarlas.</p><section></section><div id="result"></div>')
+let a=shuffle([...Array(9).keys()]),pick=-1
+function draw(){
+let done=a.every((v,i)=>v===i)
+const grid=document.querySelector('section');grid.style.aspectRatio='1';grid.style.gridTemplateRows='repeat(3,1fr)'
+grid.replaceChildren()
+a.forEach((v,i)=>{let b=document.createElement('button');b.style.height='100%';b.ariaLabel='Pieza '+(i+1);b.style.backgroundImage='url('+photos[1]+')';b.style.backgroundSize='300% 300%';b.style.backgroundPosition=(v%3*50)+'% '+Math.floor(v/3)*50+'%';grid.append(b)
+if(!done)b.onclick=()=>{if(pick<0){pick=i;b.className='selected'}else{[a[pick],a[i]]=[a[i],a[pick]];pick=-1;draw()}}})
+result.innerHTML=done?'Y así empezamos a encajar. ♡<br>'+button('Elegir los hilos →','wool()'):button('Ver la foto','enlarge(1)')+' '+button('Colocar una pieza','helpPiece()')}
+window.helpPiece=()=>{let i=a.findIndex((v,i)=>v!==i);if(i<0)return;let j=a.indexOf(i);[a[i],a[j]]=[a[j],a[i]];pick=-1;draw()};draw()}
+function memory(){page(1,'¿Te acuerdas?','<small id="pairs">0 de 6 parejas</small><section></section><div id="result"></div>')
+let open=null,busy=false,count=0
+shuffle([13,14,15,16,17,18,13,14,15,16,17,18]).forEach(i=>{let b=document.createElement('button');b.textContent='♡';b.style.position='relative';b.dataset.id=i;document.querySelector('section').append(b);b.onclick=()=>{if(busy||b.disabled)return;b.disabled=true;b.innerHTML='<img style="position:absolute;inset:0" alt="Foto '+i+'" src="'+photos[i]+'">';if(!open){open=b;return}if(open.dataset.id==i){open.classList.add('match');b.classList.add('match');open=null;count++;pairs.textContent=count+' de 6 parejas';if(count===6)result.innerHTML='¡Las seis parejas! ♡<br>'+button('Decorar una taza →','decorate()')}else{busy=true;setTimeout(()=>{for(let card of [open,b]){card.textContent='♡';card.disabled=false}open=null;busy=false},950)}}})}
+function letter(again=false){page(again?3:2,'Para Nuria',`<article>Cariño,
+
+Llevamos un poco más de un año y todavía me hace gracia pensar en cómo empezó todo.
+
+Una reunión, una comida de sushi y, de repente, un montón de recuerdos que no cambiaría por nada.
+
+Hemos viajado, nos hemos reído, hemos hecho el tonto y hasta hemos inventado nuestra propia forma de hablar.
+
+Y de todas las cosas que hemos hecho juntos, mi favorita sigue siendo estar contigo.
+
+Ojalá dentro de muchos años tenga que hacerte otro álbum como este y no sepa por dónde empezar de tantas historias que tengamos.
+
+Feliz Navidad, goldita.
+
+Te quiero.
+
+Pau ♡</article>`+(again?button('Volver a los regalos','end()'):button('¿Y el tercer regalo?','wrap(0)')))}
+__ADVENTURE__
+cover()
+</script></html>
